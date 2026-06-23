@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Solar System</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: #020408;
+  color: #dde6ff;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+/* ─── HERO ─── */
+#hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 5vh;
+  overflow: hidden;
+}
+
+#bgStar {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+}
+
+.hero-text {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.hero-eyebrow {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.55rem, 1.1vw, 0.75rem);
+  letter-spacing: 0.45em;
+  color: #3a5888;
+  text-transform: uppercase;
+  margin-bottom: 0.7rem;
+  opacity: 0;
+  animation: fadeup 1s 0.3s forwards;
+}
+
+.hero-title {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.9rem, 5.5vw, 4.8rem);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  background: linear-gradient(145deg, #ffffff 0%, #a8c8ff 45%, #00ccff 75%, #f0c030 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  opacity: 0;
+  animation: fadeup 1s 0.55s forwards;
+}
+
+.hero-sub {
+  margin-top: 0.6rem;
+  font-size: clamp(0.75rem, 1.3vw, 0.92rem);
+  color: #3a5888;
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  opacity: 0;
+  animation: fadeup 1s 0.8s forwards;
+}
+
+#orrery {
+  position: relative;
+  z-index: 2;
+  display: block;
+  cursor: crosshair;
+}
+
+.speed-bar {
+  position: absolute;
+  bottom: 3.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  animation: fadeup 1s 1.4s forwards;
+}
+
+.speed-bar button {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: #3a5888;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 6px;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.speed-bar button:hover,
+.speed-bar button.active {
+  color: #00ccff;
+  border-color: rgba(0,204,255,0.4);
+  background: rgba(0,204,255,0.06);
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  animation: fadeup 1s 1.8s forwards;
+}
+.scroll-hint span {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  color: #2a3d60;
+  text-transform: uppercase;
+}
+.scroll-line {
+  width: 1px; height: 30px;
+  background: linear-gradient(to bottom, #2a3d60, transparent);
+  animation: scrollpulse 2s ease infinite;
+}
+
+/* ─── PLANETS SECTION ─── */
+#planets-section { position: relative; z-index: 1; }
+
+.sec-head {
+  text-align: center;
+  padding: 5.5rem 1rem 3rem;
+}
+.sec-head h2 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(0.9rem, 2.2vw, 1.45rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #00ccff;
+  margin-bottom: 1rem;
+}
+.sec-head p {
+  color: #3a5888;
+  font-size: 0.92rem;
+  line-height: 1.9;
+  max-width: 540px;
+  margin: 0 auto;
+  font-weight: 300;
+}
+.divline {
+  width: 56px; height: 1px;
+  background: linear-gradient(90deg, transparent, #00ccff, transparent);
+  margin: 1.2rem auto;
+}
+
+/* ─── PLANET CARD ─── */
+.pcard {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3.5rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  opacity: 0;
+  transform: translateY(36px);
+  transition: opacity 0.75s ease, transform 0.75s ease;
+}
+.pcard.show { opacity: 1; transform: translateY(0); }
+.pcard.alt { direction: rtl; }
+.pcard.alt > * { direction: ltr; }
+
+.pvis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pvis canvas {
+  display: block;
+  border-radius: 50%;
+  animation: float 7s ease-in-out infinite;
+}
+/* Saturn gets no border-radius (rings extend beyond circle) */
+.pvis canvas.saturn-cv {
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pinfo {}
+.p-num {
+  font-family: 'Orbitron', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.38em;
+  color: #1e3055;
+  text-transform: uppercase;
+  margin-bottom: 0.55rem;
+}
+.p-name {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(1.7rem, 4vw, 2.9rem);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-bottom: 0.45rem;
+}
+.p-tag {
+  font-size: 0.73rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #3a5888;
+  margin-bottom: 1.3rem;
+}
+.p-desc {
+  font-size: 0.93rem;
+  line-height: 1.85;
+  color: #6880a8;
+  font-weight: 300;
+  margin-bottom: 1.8rem;
+}
+.p-stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 0.65rem;
+}
+.p-stat {
+  border: 1px solid rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.02);
+  border-radius: 9px;
+  padding: 0.85rem 0.6rem;
+  text-align: center;
+  transition: border-color 0.25s;
+}
+.p-stat:hover { border-color: rgba(255,255,255,0.14); }
+.p-stat b {
+  display: block;
+  font-family: 'Orbitron', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #dde6ff;
+  margin-bottom: 0.28rem;
+}
+.p-stat small {
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #1e3055;
+}
+
+footer {
+  text-align: center;
+  padding: 3.5rem 1rem;
+  color: #1e3055;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  border-top: 1px solid rgba(255,255,255,0.04);
+}
+footer strong {
+  font-family: 'Orbitron', monospace;
+  color: #00ccff;
+  font-weight: 400;
+}
+
+@keyframes fadeup {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes float {
+  0%,100% { transform:translateY(0); }
+  50%     { transform:translateY(-15px); }
+}
+@keyframes scrollpulse {
+  0%,100% { opacity:0.3; }
+  50%     { opacity:1; }
+}
+
+@media(max-width:680px){
+  .pcard { grid-template-columns:1fr; gap:2rem; text-align:center; }
+  .pcard.alt { direction:ltr; }
+}
+@media(prefers-reduced-motion:reduce){
+  *, *::before, *::after { animation-duration:0.001ms!important; transition-duration:0.001ms!important; }
+}
+</style>
+</head>
+<body>
+
+<section id="hero">
+  <canvas id="bgStar"></canvas>
+  <div class="hero-text">
+    <p class="hero-eyebrow">A Journey Through Space</p>
+    <h1 class="hero-title">Our Solar System</h1>
+    <p class="hero-sub">Eight worlds &nbsp;·&nbsp; One star &nbsp;·&nbsp; 4.6 billion years</p>
+  </div>
+  <canvas id="orrery"></canvas>
+  <div class="speed-bar" id="speedBar"></div>
+  <div class="scroll-hint">
+    <span>Explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section id="planets-section">
+  <div class="sec-head">
+    <h2>The Eight Planets</h2>
+    <div class="divline"></div>
+    <p>From scorched rock to swirling storms to icy blue giants — each world is unlike any other.</p>
+  </div>
+  <div id="planet-list"></div>
+</section>
+
+<footer>
+  <strong>☀ Our Solar System</strong> &nbsp;·&nbsp; Data: NASA Planetary Fact Sheets
+</footer>
+
+<script>
+// ════════════════════════════════════════════════
+// PLANET DEFINITIONS
+// ════════════════════════════════════════════════
+var PLANETS = [
+  {
+    name:'Mercury', tag:'The Swift Messenger', color:'#b0a898',
+    glow:'rgba(176,168,152,0.45)',
+    orbitR:50, period:4.7, bodyR:4.5, angle:0.8,
+    stats:[{v:'88',l:'Days/Year'},{v:'−180°C',l:'Night Temp'},{v:'4,879 km',l:'Diameter'}],
+    desc:'The smallest and fastest planet. Without an atmosphere, surface temperatures swing 610°C between noon and midnight.',
+    drawFn:'drawMercury'
+  },
+  {
+    name:'Venus', tag:'The Veiled Inferno', color:'#e0c878',
+    glow:'rgba(224,200,120,0.45)',
+    orbitR:72, period:11.6, bodyR:7, angle:2.2,
+    stats:[{v:'465°C',l:'Surface Temp'},{v:'225',l:'Days/Year'},{v:'12,104 km',l:'Diameter'}],
+    desc:'Hotter than Mercury despite being farther from the Sun. Thick sulfuric acid clouds trap heat in a runaway greenhouse effect.',
+    drawFn:'drawVenus'
+  },
+  {
+    name:'Earth', tag:'Our Living World', color:'#5ab0e8',
+    glow:'rgba(90,176,232,0.5)',
+    orbitR:98, period:20, bodyR:7.5, angle:4.1,
+    stats:[{v:'365.25',l:'Days/Year'},{v:'15°C',l:'Avg Temp'},{v:'12,742 km',l:'Diameter'}],
+    desc:'The only known world to harbor life, covered 71% by liquid water. Its magnetic field and ozone layer protect a remarkable diversity of species.',
+    drawFn:'drawEarth'
+  },
+  {
+    name:'Mars', tag:'The Red Planet', color:'#d06038',
+    glow:'rgba(208,96,56,0.45)',
+    orbitR:128, period:37.6, bodyR:5.5, angle:1.5,
+    stats:[{v:'687',l:'Days/Year'},{v:'−63°C',l:'Avg Temp'},{v:'6,779 km',l:'Diameter'}],
+    desc:'Home to Olympus Mons — the tallest volcano in the solar system. Ancient riverbeds and minerals suggest liquid water once flowed across its rust-colored surface.',
+    drawFn:'drawMars'
+  },
+  {
+    name:'Jupiter', tag:'The Giant King', color:'#c89068',
+    glow:'rgba(200,144,104,0.45)',
+    orbitR:168, period:118, bodyR:17, angle:0.3,
+    stats:[{v:'11.86 yrs',l:'Year Length'},{v:'95',l:'Known Moons'},{v:'142,984 km',l:'Diameter'}],
+    desc:'So massive it could swallow all other planets combined. Its Great Red Spot is a storm wider than Earth that has raged for over 350 years.',
+    drawFn:'drawJupiter'
+  },
+  {
+    name:'Saturn', tag:'Lord of the Rings', color:'#d4c058',
+    glow:'rgba(212,192,88,0.45)',
+    orbitR:208, period:295, bodyR:14, angle:3.7, isSaturn:true,
+    stats:[{v:'29.5 yrs',l:'Year Length'},{v:'146',l:'Known Moons'},{v:'120,536 km',l:'Diameter'}],
+    desc:"Saturn's magnificent ring system spans 282,000 km yet is only meters thick in places — pure ice and rock. It would float on water, being the least dense planet.",
+    drawFn:'drawSaturn'
+  },
+  {
+    name:'Uranus', tag:'The Tilted Ice Giant', color:'#68d4cc',
+    glow:'rgba(104,212,204,0.45)',
+    orbitR:244, period:420, bodyR:10, angle:5.2,
+    stats:[{v:'84 yrs',l:'Year Length'},{v:'−224°C',l:'Min Temp'},{v:'51,118 km',l:'Diameter'}],
+    desc:'Orbiting on its side with a 98° axial tilt, Uranus experiences 42-year seasons. Its blue-green color comes from methane absorbing red light in its deep atmosphere.',
+    drawFn:'drawUranus'
+  },
+  {
+    name:'Neptune', tag:'The Windswept Deep', color:'#4868e0',
+    glow:'rgba(72,104,224,0.5)',
+    orbitR:280, period:820, bodyR:9.5, angle:2.9,
+    stats:[{v:'165 yrs',l:'Year Length'},{v:'2,100 km/h',l:'Max Winds'},{v:'49,528 km',l:'Diameter'}],
+    desc:'The windiest planet in the solar system. Despite receiving 900× less sunlight than Earth, internal heat drives ferocious supersonic storms across its deep blue surface.',
+    drawFn:'drawNeptune'
+  }
+];
+
+// ════════════════════════════════════════════════
+// PLANET DRAWING — realistic texture via canvas
+// ════════════════════════════════════════════════
+
+function addSphereShading(ctx, cx, cy, r) {
+  // Highlight
+  var hi = ctx.createRadialGradient(cx - r*0.38, cy - r*0.38, r*0.02, cx - r*0.1, cy - r*0.1, r*0.9);
+  hi.addColorStop(0, 'rgba(255,255,255,0.22)');
+  hi.addColorStop(0.4, 'rgba(255,255,255,0.06)');
+  hi.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = hi; ctx.fill();
+  // Shadow
+  var sh = ctx.createRadialGradient(cx + r*0.3, cy + r*0.35, r*0.1, cx + r*0.1, cy + r*0.1, r*1.05);
+  sh.addColorStop(0, 'rgba(0,0,0,0.55)');
+  sh.addColorStop(0.5, 'rgba(0,0,0,0.2)');
+  sh.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = sh; ctx.fill();
+}
+
+function drawMercury(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  var g = ctx.createRadialGradient(cx - r*0.25, cy - r*0.3, r*0.05, cx, cy, r);
+  g.addColorStop(0, '#d8d0c8');
+  g.addColorStop(0.4, '#a8a098');
+  g.addColorStop(0.75, '#706860');
+  g.addColorStop(1, '#403830');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+  // Craters
+  var craters = [
+    [0.38,0.37,0.09,0.22],[0.62,0.28,0.07,0.18],[0.26,0.64,0.08,0.2],
+    [0.68,0.60,0.055,0.16],[0.50,0.72,0.045,0.14],[0.44,0.52,0.05,0.15],
+    [0.72,0.38,0.04,0.12],[0.20,0.42,0.06,0.16],[0.58,0.55,0.035,0.10]
+  ];
+  craters.forEach(function(c) {
+    var bx = cx + (c[0]-0.5)*r*2, by = cy + (c[1]-0.5)*r*2, cr = r*c[2];
+    ctx.beginPath(); ctx.arc(bx, by, cr, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(30,25,20,0.38)'; ctx.fill();
+    // Rim highlight
+    ctx.beginPath();
+    ctx.arc(bx - cr*0.2, by - cr*0.2, cr*0.85, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(200,190,180,0.15)'; ctx.lineWidth = cr*0.18; ctx.stroke();
+  });
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawVenus(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  var g = ctx.createRadialGradient(cx - r*0.2, cy - r*0.25, r*0.05, cx, cy, r);
+  g.addColorStop(0, '#fff8d0');
+  g.addColorStop(0.25, '#f0dc88');
+  g.addColorStop(0.55, '#d4a830');
+  g.addColorStop(0.8, '#a87820');
+  g.addColorStop(1, '#705010');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Cloud bands
+  var bands = [
+    {y:0.08,h:0.09,a:0.10}, {y:0.20,h:0.06,a:0.13}, {y:0.30,h:0.10,a:0.09},
+    {y:0.44,h:0.07,a:0.12}, {y:0.55,h:0.08,a:0.10}, {y:0.67,h:0.06,a:0.08},
+    {y:0.77,h:0.10,a:0.11}
+  ];
+  bands.forEach(function(b) {
+    var bg = ctx.createLinearGradient(cx-r, 0, cx+r, 0);
+    bg.addColorStop(0, 'rgba(255,248,200,0)');
+    bg.addColorStop(0.3, 'rgba(255,248,200,' + b.a + ')');
+    bg.addColorStop(0.7, 'rgba(255,248,200,' + b.a + ')');
+    bg.addColorStop(1, 'rgba(255,248,200,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(cx - r, cy - r + b.y*r*2, r*2, b.h*r*2);
+  });
+  // Swirl texture
+  for (var i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx + (i%2===0?r*0.1:-r*0.1), cy - r*0.5 + i*r*0.32, r*0.8, r*0.04, i*0.18, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,240,160,' + (0.06 + i*0.01) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawEarth(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  // Ocean base
+  var og = ctx.createRadialGradient(cx-r*0.3, cy-r*0.3, r*0.05, cx, cy, r);
+  og.addColorStop(0, '#a0d4ff');
+  og.addColorStop(0.3, '#3a90e8');
+  og.addColorStop(0.7, '#1858c0');
+  og.addColorStop(1, '#082860');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = og; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Land masses
+  ctx.fillStyle = '#3a8830';
+  // N America
+  ctx.beginPath(); ctx.ellipse(cx - r*0.32, cy - r*0.12, r*0.17, r*0.30, -0.1, 0, Math.PI*2); ctx.fill();
+  // S America
+  ctx.beginPath(); ctx.ellipse(cx - r*0.22, cy + r*0.28, r*0.11, r*0.22, 0.15, 0, Math.PI*2); ctx.fill();
+  // Europe + Africa
+  ctx.fillStyle = '#408838';
+  ctx.beginPath(); ctx.ellipse(cx + r*0.14, cy + r*0.06, r*0.13, r*0.12, 0.1, 0, Math.PI*2); ctx.fill(); // Europe
+  ctx.beginPath(); ctx.ellipse(cx + r*0.18, cy + r*0.28, r*0.15, r*0.26, 0.05, 0, Math.PI*2); ctx.fill(); // Africa
+  // Asia
+  ctx.fillStyle = '#4a9038';
+  ctx.beginPath(); ctx.ellipse(cx + r*0.44, cy - r*0.12, r*0.26, r*0.22, -0.25, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + r*0.32, cy - r*0.05, r*0.16, r*0.14, 0.1, 0, Math.PI*2); ctx.fill();
+  // Australia
+  ctx.fillStyle = '#8a7030';
+  ctx.beginPath(); ctx.ellipse(cx + r*0.50, cy + r*0.36, r*0.12, r*0.09, 0.1, 0, Math.PI*2); ctx.fill();
+  // Greenland
+  ctx.fillStyle = '#c8e0d8';
+  ctx.beginPath(); ctx.ellipse(cx - r*0.12, cy - r*0.50, r*0.07, r*0.09, 0.1, 0, Math.PI*2); ctx.fill();
+  // Ice caps
+  ctx.fillStyle = 'rgba(235,248,255,0.88)';
+  ctx.beginPath(); ctx.ellipse(cx, cy - r*0.82, r*0.42, r*0.14, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, cy + r*0.88, r*0.34, r*0.10, 0, 0, Math.PI*2); ctx.fill();
+  // Cloud wisps
+  ctx.fillStyle = 'rgba(255,255,255,0.20)';
+  ctx.beginPath(); ctx.ellipse(cx - r*0.12, cy - r*0.28, r*0.38, r*0.07, 0.3, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx + r*0.25, cy + r*0.52, r*0.30, r*0.06, -0.2, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - r*0.40, cy + r*0.10, r*0.22, r*0.05, 0.5, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  // Atmosphere glow
+  var atm = ctx.createRadialGradient(cx, cy, r*0.94, cx, cy, r*1.12);
+  atm.addColorStop(0, 'rgba(80,160,255,0.32)');
+  atm.addColorStop(0.5, 'rgba(80,160,255,0.10)');
+  atm.addColorStop(1, 'rgba(80,160,255,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r*1.12, 0, Math.PI*2);
+  ctx.fillStyle = atm; ctx.fill();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawMars(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  var g = ctx.createRadialGradient(cx - r*0.28, cy - r*0.28, r*0.04, cx, cy, r);
+  g.addColorStop(0, '#e89068');
+  g.addColorStop(0.35, '#c85c38');
+  g.addColorStop(0.7, '#902818');
+  g.addColorStop(1, '#5a1008');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Highland regions (darker reddish-brown)
+  ctx.fillStyle = 'rgba(120,40,15,0.28)';
+  ctx.beginPath(); ctx.ellipse(cx + r*0.2, cy - r*0.2, r*0.38, r*0.28, 0.4, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - r*0.3, cy + r*0.15, r*0.28, r*0.22, -0.3, 0, Math.PI*2); ctx.fill();
+  // Valles Marineris canyon
+  ctx.beginPath();
+  ctx.moveTo(cx - r*0.62, cy + r*0.05);
+  ctx.bezierCurveTo(cx - r*0.2, cy + r*0.18, cx + r*0.2, cy + r*0.08, cx + r*0.58, cy + r*0.04);
+  ctx.strokeStyle = 'rgba(60,15,5,0.50)';
+  ctx.lineWidth = r*0.07; ctx.stroke();
+  // Dust tone variation
+  ctx.fillStyle = 'rgba(210,120,70,0.18)';
+  ctx.beginPath(); ctx.ellipse(cx + r*0.35, cy + r*0.35, r*0.20, r*0.16, 0.2, 0, Math.PI*2); ctx.fill();
+  // Polar caps
+  ctx.fillStyle = 'rgba(240,232,220,0.82)';
+  ctx.beginPath(); ctx.ellipse(cx, cy - r*0.80, r*0.34, r*0.13, 0, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx, cy + r*0.84, r*0.20, r*0.07, 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  // Thin atmosphere (orange-pink haze)
+  var atm = ctx.createRadialGradient(cx, cy, r*0.96, cx, cy, r*1.07);
+  atm.addColorStop(0, 'rgba(220,120,60,0.18)');
+  atm.addColorStop(1, 'rgba(220,120,60,0)');
+  ctx.beginPath(); ctx.arc(cx, cy, r*1.07, 0, Math.PI*2);
+  ctx.fillStyle = atm; ctx.fill();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawJupiter(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Band colors from top to bottom
+  var bands = [
+    {y:0.000,h:0.10,c:'#e8d8b0'},{y:0.10,h:0.06,c:'#b87840'},
+    {y:0.16,h:0.08,c:'#e0c898'},{y:0.24,h:0.05,c:'#a86830'},
+    {y:0.29,h:0.07,c:'#d8b878'},{y:0.36,h:0.04,c:'#c08050'},
+    {y:0.40,h:0.08,c:'#e8cc90'},{y:0.48,h:0.05,c:'#b07040'},
+    {y:0.53,h:0.07,c:'#d4a868'},{y:0.60,h:0.06,c:'#a06030'},
+    {y:0.66,h:0.09,c:'#dcc090'},{y:0.75,h:0.05,c:'#b88040'},
+    {y:0.80,h:0.20,c:'#e8d4a8'}
+  ];
+  bands.forEach(function(b) {
+    ctx.fillStyle = b.c;
+    ctx.fillRect(cx - r, cy - r + b.y*r*2, r*2, b.h*r*2 + 1);
+  });
+  // Wavy turbulence edges
+  for (var i = 0; i < 8; i++) {
+    var yw = cy - r + (i*0.135 + 0.08)*r*2;
+    ctx.beginPath(); ctx.moveTo(cx - r, yw);
+    for (var x = -r; x <= r; x += 3) {
+      ctx.lineTo(cx + x, yw + Math.sin(x*0.06 + i*0.8)*r*0.022);
+    }
+    ctx.strokeStyle = 'rgba(100,55,15,0.18)'; ctx.lineWidth = 1.2; ctx.stroke();
+  }
+  // Great Red Spot (3-layer)
+  var sx = cx + r*0.20, sy = cy + r*0.20;
+  [
+    {rx:r*0.22,ry:r*0.14,c:'#9a2a10'},
+    {rx:r*0.16,ry:r*0.10,c:'#c03820'},
+    {rx:r*0.09,ry:r*0.06,c:'#d85830'}
+  ].forEach(function(sp) {
+    ctx.beginPath(); ctx.ellipse(sx, sy, sp.rx, sp.ry, 0.08, 0, Math.PI*2);
+    ctx.fillStyle = sp.c; ctx.fill();
+  });
+  // Small oval storm below GRS
+  ctx.beginPath(); ctx.ellipse(cx - r*0.30, cy + r*0.42, r*0.07, r*0.045, 0.1, 0, Math.PI*2);
+  ctx.fillStyle = '#e8e0c0'; ctx.fill();
+  ctx.restore();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawSaturn(ctx, s) {
+  var cx = s/2, cy = s/2, pr = s*0.27;
+  // Back ring (bottom arc only)
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + pr*0.12, pr*2.2, pr*0.50, 0, Math.PI, Math.PI*2);
+  ctx.clip();
+  drawSaturnRings(ctx, cx, cy + pr*0.12, pr);
+  ctx.restore();
+  // Planet body
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, pr, 0, Math.PI*2); ctx.clip();
+  var g = ctx.createRadialGradient(cx - pr*0.2, cy - pr*0.22, pr*0.04, cx, cy, pr);
+  g.addColorStop(0, '#fef8d8');
+  g.addColorStop(0.25, '#eed480');
+  g.addColorStop(0.55, '#c8a030');
+  g.addColorStop(0.8, '#946010');
+  g.addColorStop(1, '#5a3a08');
+  ctx.fillStyle = g; ctx.fillRect(cx - pr, cy - pr, pr*2, pr*2);
+  // Subtle bands
+  for (var i = 0; i < 8; i++) {
+    ctx.fillStyle = 'rgba(180,130,30,' + (0.06 + i*0.008) + ')';
+    ctx.fillRect(cx - pr, cy - pr + i*(pr*2/8), pr*2, pr*2/8*0.4);
+  }
+  ctx.restore();
+  // Front ring (top arc only)
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + pr*0.12, pr*2.2, pr*0.50, 0, 0, Math.PI);
+  ctx.clip();
+  drawSaturnRings(ctx, cx, cy + pr*0.12, pr);
+  ctx.restore();
+  addSphereShading(ctx, cx, cy, pr);
+}
+
+function drawSaturnRings(ctx, cx, cy, pr) {
+  var rings = [
+    {inner:pr*1.18,outer:pr*1.32,c:'rgba(195,165,65,0.60)'},
+    {inner:pr*1.34,outer:pr*1.44,c:'rgba(160,130,40,0.35)'},
+    {inner:pr*1.46,outer:pr*1.68,c:'rgba(210,180,90,0.70)'},
+    {inner:pr*1.70,outer:pr*1.80,c:'rgba(140,110,30,0.28)'},
+    {inner:pr*1.82,outer:pr*2.00,c:'rgba(200,170,75,0.55)'},
+    {inner:pr*2.02,outer:pr*2.15,c:'rgba(170,140,55,0.30)'}
+  ];
+  rings.forEach(function(rg) {
+    var mid = (rg.inner + rg.outer)/2;
+    var thick = (rg.outer - rg.inner);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, mid, mid*0.228, 0, 0, Math.PI*2);
+    ctx.strokeStyle = rg.c;
+    ctx.lineWidth = thick*0.48;
+    ctx.stroke();
+  });
+}
+
+function drawUranus(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  var g = ctx.createRadialGradient(cx - r*0.28, cy - r*0.28, r*0.04, cx, cy, r);
+  g.addColorStop(0, '#e0f8f8');
+  g.addColorStop(0.3, '#78dcd8');
+  g.addColorStop(0.65, '#2a9aaa');
+  g.addColorStop(1, '#0e5868');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Very subtle banding
+  for (var i = 0; i < 6; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + (i - 2.5)*r*0.28, r*0.92, r*0.055, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(200,255,252,' + (0.04 + i*0.008) + ')';
+    ctx.fill();
+  }
+  ctx.restore();
+  // Vertical-ish rings (Uranus is tilted)
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-0.18);
+  [1.55, 1.75, 1.90].forEach(function(rm) {
+    ctx.beginPath(); ctx.ellipse(0, 0, r*rm, r*rm*0.12, 0, 0, Math.PI*2);
+    ctx.strokeStyle = 'rgba(160,235,230,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  ctx.restore();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+function drawNeptune(ctx, s) {
+  var cx = s/2, cy = s/2, r = s*0.42;
+  var g = ctx.createRadialGradient(cx - r*0.3, cy - r*0.28, r*0.04, cx, cy, r);
+  g.addColorStop(0, '#9090ff');
+  g.addColorStop(0.25, '#4460e0');
+  g.addColorStop(0.6, '#1a28b0');
+  g.addColorStop(1, '#060a60');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.clip();
+  // Storm bands
+  for (var i = 0; i < 7; i++) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + (i-3)*r*0.27, r*0.92, r*0.058, 0, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(110,140,255,' + (0.07 + i*0.012) + ')';
+    ctx.fill();
+  }
+  // Great Dark Spot
+  ctx.beginPath(); ctx.ellipse(cx - r*0.20, cy + r*0.10, r*0.20, r*0.13, -0.28, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(4,8,70,0.62)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(cx - r*0.20, cy + r*0.10, r*0.12, r*0.08, -0.28, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(30,50,130,0.45)'; ctx.fill();
+  // Small bright storm scooter
+  ctx.beginPath(); ctx.ellipse(cx + r*0.30, cy - r*0.32, r*0.06, r*0.04, 0.5, 0, Math.PI*2);
+  ctx.fillStyle = 'rgba(180,200,255,0.35)'; ctx.fill();
+  ctx.restore();
+  addSphereShading(ctx, cx, cy, r);
+}
+
+// ════════════════════════════════════════════════
+// STARFIELD BACKGROUND
+// ════════════════════════════════════════════════
+var bgCv = document.getElementById('bgStar');
+var bgCtx = bgCv.getContext('2d');
+var stars = [];
+
+function resizeBg() {
+  bgCv.width = window.innerWidth;
+  bgCv.height = window.innerHeight;
+  buildStars();
+}
+
+function buildStars() {
+  stars = [];
+  var n = Math.floor(bgCv.width * bgCv.height / 2800);
+  for (var i = 0; i < n; i++) {
+    var rnd = Math.random();
+    var col = rnd < 0.07 ? 'hsl(' + (195 + Math.random()*30) + ',80%,92%)' :
+              rnd < 0.12 ? 'hsl(' + (30  + Math.random()*20) + ',90%,92%)' : '#fff';
+    stars.push({
+      x: Math.random() * bgCv.width,
+      y: Math.random() * bgCv.height,
+      r: Math.pow(Math.random(), 2.2) * 1.6 + 0.14,
+      base: Math.random() * 0.65 + 0.15,
+      tw: Math.random() * Math.PI * 2,
+      sp: Math.random() * 0.7 + 0.2,
+      col: col
+    });
+  }
+}
+
+function drawBg(t) {
+  bgCtx.clearRect(0, 0, bgCv.width, bgCv.height);
+  // Nebula
+  var nb = [
+    {x:0.22,y:0.28,rx:0.38,ry:0.22,r:'rgba(18,28,75,'},
+    {x:0.74,y:0.62,rx:0.32,ry:0.18,r:'rgba(38,8,55,'},
+    {x:0.52,y:0.14,rx:0.28,ry:0.16,r:'rgba(8,38,68,'}
+  ];
+  nb.forEach(function(n) {
+    var gn = bgCtx.createRadialGradient(n.x*bgCv.width, n.y*bgCv.height, 0,
+                                         n.x*bgCv.width, n.y*bgCv.height, n.rx*bgCv.width);
+    gn.addColorStop(0, n.r + '0.20)');
+    gn.addColorStop(0.5, n.r + '0.08)');
+    gn.addColorStop(1, n.r + '0)');
+    bgCtx.beginPath();
+    bgCtx.ellipse(n.x*bgCv.width, n.y*bgCv.height, n.rx*bgCv.width, n.ry*bgCv.height, 0, 0, Math.PI*2);
+    bgCtx.fillStyle = gn; bgCtx.fill();
+  });
+  // Stars
+  stars.forEach(function(s) {
+    var a = s.base * (0.62 + 0.38 * Math.sin(t * s.sp + s.tw));
+    bgCtx.globalAlpha = a;
+    bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    bgCtx.fillStyle = s.col; bgCtx.fill();
+  });
+  bgCtx.globalAlpha = 1;
+}
+
+// ════════════════════════════════════════════════
+// ORRERY — real-time planetary orbits
+// ════════════════════════════════════════════════
+var ov = document.getElementById('orrery');
+var oc = ov.getContext('2d');
+var OW, OH, CX, CY;
+var TRAIL = 100;
+var trails = PLANETS.map(function() { return []; });
+var hovered = -1;
+var mxO = 0, myO = 0;
+var speedScale = 1;
+var dpr = window.devicePixelRatio || 1;
+
+// Pre-render planet discs for orrery
+var planetDiscs = [];
+
+function buildDiscs() {
+  planetDiscs = [];
+  PLANETS.forEach(function(p) {
+    var d = p.bodyR * 2;
+    var oc2 = document.createElement('canvas');
+    oc2.width = d * 4; oc2.height = d * 4;
+    var ctx2 = oc2.getContext('2d');
+    window[p.drawFn](ctx2, d * 4);
+    planetDiscs.push(oc2);
+  });
+}
+
+function resizeOrrery() {
+  var maxW = Math.min(window.innerWidth * 0.94, 640);
+  OW = maxW; OH = maxW;
+  ov.width = Math.round(OW * dpr);
+  ov.height = Math.round(OH * dpr);
+  ov.style.width = OW + 'px';
+  ov.style.height = OH + 'px';
+  oc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  CX = OW / 2; CY = OH / 2;
+  mxO = CX; myO = CY;
+}
+
+function getPlanetPos(p, simT) {
+  var ang = p.angle + (simT / p.period) * Math.PI * 2;
+  return { x: CX + Math.cos(ang) * p.orbitR, y: CY + Math.sin(ang) * p.orbitR };
+}
+
+function drawOrrery(simT) {
+  oc.clearRect(0, 0, OW, OH);
+
+  // Orbit rings
+  PLANETS.forEach(function(p, i) {
+    oc.save();
+    oc.setLineDash([3, 8]);
+    oc.lineDashOffset = -(simT * 5) % 11;
+    oc.beginPath(); oc.arc(CX, CY, p.orbitR, 0, Math.PI * 2);
+    oc.strokeStyle = hovered === i ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.07)';
+    oc.lineWidth = hovered === i ? 1.2 : 0.7;
+    oc.stroke(); oc.restore();
+  });
+
+  // Trails
+  trails.forEach(function(tr, i) {
+    if (tr.length < 2) return;
+    var p = PLANETS[i];
+    oc.beginPath(); oc.moveTo(tr[0].x, tr[0].y);
+    for (var j = 1; j < tr.length; j++) oc.lineTo(tr[j].x, tr[j].y);
+    oc.strokeStyle = p.color;
+    oc.lineWidth = hovered === i ? 2.2 : 1.2;
+    oc.globalAlpha = hovered === i ? 0.55 : 0.20;
+    oc.stroke(); oc.globalAlpha = 1;
+  });
+
+  // Sun
+  drawSunOrr(simT);
+
+  // Planets
+  PLANETS.forEach(function(p, i) {
+    var pos = getPlanetPos(p, simT);
+    var gR = p.bodyR * (hovered === i ? 5 : 3.5);
+    var gg = oc.createRadialGradient(pos.x, pos.y, p.bodyR * 0.5, pos.x, pos.y, gR);
+    gg.addColorStop(0, p.glow);
+    gg.addColorStop(1, 'rgba(0,0,0,0)');
+    oc.beginPath(); oc.arc(pos.x, pos.y, gR, 0, Math.PI * 2);
+    oc.fillStyle = gg; oc.fill();
+
+    var disc = planetDiscs[i];
+    var dw = p.bodyR * 2, dh = p.bodyR * 2;
+    if (p.isSaturn) {
+      // Saturn disc is wider (rings)
+      dw = p.bodyR * 2 * (4 / 0.27 / 5);
+      dh = dw;
+      var scale = (p.bodyR * 2) / (disc.height);
+      dw = disc.width * scale;
+      dh = disc.height * scale;
+    }
+    oc.drawImage(disc, pos.x - dw/2, pos.y - dh/2, dw, dh);
+
+    if (hovered === i) {
+      oc.save();
+      oc.font = '600 10px Orbitron, monospace';
+      oc.fillStyle = 'rgba(255,255,255,0.88)';
+      oc.textAlign = 'center';
+      oc.fillText(p.name.toUpperCase(), pos.x, pos.y - p.bodyR - 9);
+      oc.restore();
+    }
+  });
+}
+
+function drawSunOrr(t) {
+  // Corona layers
+  var cl = [
+    {r: CX*0.12, a:'rgba(255,180,40,0.04)'},
+    {r: CX*0.09, a:'rgba(255,200,60,0.07)'},
+    {r: CX*0.065,a:'rgba(255,220,80,0.11)'}
+  ];
+  cl.forEach(function(l) {
+    var cg = oc.createRadialGradient(CX, CY, CX*0.025, CX, CY, l.r);
+    cg.addColorStop(0, l.a); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    oc.beginPath(); oc.arc(CX, CY, l.r, 0, Math.PI*2);
+    oc.fillStyle = cg; oc.fill();
+  });
+  // Rotating rays
+  oc.save(); oc.translate(CX, CY); oc.rotate(t * 0.06);
+  for (var i = 0; i < 12; i++) {
+    var ang = (i / 12) * Math.PI * 2;
+    var len = CX * (0.052 + 0.018 * Math.sin(t * 0.3 + i * 1.5));
+    oc.beginPath();
+    oc.moveTo(Math.cos(ang) * CX*0.024, Math.sin(ang) * CX*0.024);
+    oc.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    oc.strokeStyle = 'rgba(255,210,90,' + (0.06 + 0.03*Math.sin(t*0.4+i)) + ')';
+    oc.lineWidth = 2; oc.stroke();
+  }
+  oc.restore();
+  // Sun body
+  var sr = CX * 0.028 * (1 + 0.018 * Math.sin(t * 1.6));
+  var sg = oc.createRadialGradient(CX - sr*0.28, CY - sr*0.28, sr*0.04, CX, CY, sr);
+  sg.addColorStop(0, '#ffffff');
+  sg.addColorStop(0.15, '#fff8d0');
+  sg.addColorStop(0.45, '#ffc020');
+  sg.addColorStop(0.78, '#e06808');
+  sg.addColorStop(1, '#b03804');
+  oc.beginPath(); oc.arc(CX, CY, sr, 0, Math.PI*2);
+  oc.fillStyle = sg; oc.fill();
+}
+
+// Hover
+ov.addEventListener('mousemove', function(e) {
+  var rect = ov.getBoundingClientRect();
+  mxO = e.clientX - rect.left;
+  myO = e.clientY - rect.top;
+  var simNow = performance.now() * 0.001 * speedScale;
+  hovered = -1;
+  PLANETS.forEach(function(p, i) {
+    var pos = getPlanetPos(p, simNow);
+    var dx = mxO - pos.x, dy = myO - pos.y;
+    if (Math.sqrt(dx*dx + dy*dy) < p.bodyR * 2.8) hovered = i;
+  });
+  ov.style.cursor = hovered >= 0 ? 'pointer' : 'crosshair';
+});
+ov.addEventListener('mouseleave', function() { hovered = -1; });
+
+// Speed buttons
+var speeds = [1, 10, 50];
+var speedBar = document.getElementById('speedBar');
+speeds.forEach(function(sp) {
+  var btn = document.createElement('button');
+  btn.textContent = sp + '×';
+  if (sp === 1) btn.classList.add('active');
+  btn.addEventListener('click', function() {
+    speedScale = sp;
+    speedBar.querySelectorAll('button').forEach(function(b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+  });
+  speedBar.appendChild(btn);
+});
+
+// ════════════════════════════════════════════════
+// MAIN LOOP
+// ════════════════════════════════════════════════
+var lastTrailT = 0;
+function loop(ts) {
+  var t = ts * 0.001;
+  var simT = t * speedScale;
+
+  drawBg(t);
+
+  // Update trails
+  if (t - lastTrailT > 0.05) {
+    PLANETS.forEach(function(p, i) {
+      var pos = getPlanetPos(p, simT);
+      trails[i].push({x: pos.x, y: pos.y});
+      if (trails[i].length > TRAIL) trails[i].shift();
+    });
+    lastTrailT = t;
+  }
+
+  drawOrrery(simT);
+  requestAnimationFrame(loop);
+}
+
+// Init
+resizeBg();
+resizeOrrery();
+buildDiscs();
+window.addEventListener('resize', function() { resizeBg(); resizeOrrery(); buildDiscs(); });
+requestAnimationFrame(loop);
+
+// ════════════════════════════════════════════════
+// BUILD PLANET CARDS
+// ════════════════════════════════════════════════
+var list = document.getElementById('planet-list');
+
+PLANETS.forEach(function(p, i) {
+  var card = document.createElement('div');
+  card.className = 'pcard' + (i % 2 === 1 ? ' alt' : '');
+
+  // Planet canvas
+  var cardS = p.isSaturn ? 300 : 240;
+  var pcv = document.createElement('canvas');
+  pcv.width = cardS; pcv.height = cardS;
+  var pctx = pcv.getContext('2d');
+  window[p.drawFn](pctx, cardS);
+
+  if (p.isSaturn) {
+    pcv.className = 'saturn-cv';
+    pcv.style.cssText = 'width:' + cardS + 'px;height:' + cardS + 'px;' +
+      'filter:drop-shadow(0 0 36px ' + p.glow + ') drop-shadow(0 0 70px ' + p.glow.replace('0.45','0.2') + ');' +
+      'animation:float 7s ease-in-out infinite;animation-delay:' + (i*0.5) + 's';
+  } else {
+    pcv.style.cssText = 'width:' + cardS + 'px;height:' + cardS + 'px;' +
+      'box-shadow:0 0 48px ' + p.glow + ',0 0 90px ' + p.glow.replace('0.45','0.18') + ';' +
+      'animation:float 7s ease-in-out infinite;animation-delay:' + (i*0.5) + 's';
+  }
+
+  var vis = document.createElement('div');
+  vis.className = 'pvis'; vis.appendChild(pcv);
+
+  var info = document.createElement('div');
+  info.className = 'pinfo';
+  info.innerHTML =
+    '<p class="p-num">Planet ' + String(i+1).padStart(2,'0') + ' of 08</p>' +
+    '<h2 class="p-name" style="color:' + p.color + '">' + p.name + '</h2>' +
+    '<p class="p-tag">' + p.tag + '</p>' +
+    '<p class="p-desc">' + p.desc + '</p>' +
+    '<div class="p-stats">' +
+    p.stats.map(function(s) {
+      return '<div class="p-stat"><b>' + s.v + '</b><small>' + s.l + '</small></div>';
+    }).join('') +
+    '</div>';
+
+  card.appendChild(vis);
+  card.appendChild(info);
+  list.appendChild(card);
+});
+
+// Scroll reveal
+var obs = new IntersectionObserver(function(entries) {
+  entries.forEach(function(e) {
+    if (e.isIntersecting) { e.target.classList.add('show'); obs.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.pcard').forEach(function(el) { obs.observe(el); });
+</script>
+</body>
+</html>
